@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise Experience 💙</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tone.js for gentle chimes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <style>
+    /* Base Typography & Theme */
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 35%, #7dd3fc 70%, #38bdf8 100%);
+      color: #0c4a6e;
+      overflow-x: hidden;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .font-serif-display { font-family: "Playfair Display", serif; }
+    .font-script { font-family: "Dancing Script", cursive; }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5rem 1rem 5.5rem;
+      box-sizing: border-box;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 24px 60px rgba(12, 74, 110, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-dark {
+      background: linear-gradient(160deg, rgba(12, 74, 110, 0.88), rgba(3, 105, 161, 0.84));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      box-shadow: 0 24px 60px rgba(7, 89, 133, 0.32);
+    }
+
+    .paper-card {
+      background: linear-gradient(180deg, #f8fcff 0%, #eff8ff 100%);
+      border: 1px solid #bae6fd;
+      box-shadow: 0 25px 60px rgba(12, 74, 110, 0.18), 0 0 0 6px rgba(255, 255, 255, 0.55);
+    }
+
+    /* Floating Animations */
+    .float-soft {
+      animation: floatSoft 3.6s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .btn-glow {
+      box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.45);
+    }
+
+    /* Ambient Background Bubbles */
+    .bubble {
+      position: fixed;
+      bottom: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.85), rgba(186,230,253,0.22));
+      border: 1px solid rgba(255,255,255,0.6);
+      pointer-events: none;
+      z-index: 0;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-115vh) translateX(30px); opacity: 0; }
+    }
+
+    /* Candle Flame Flicker */
+    .flame {
+      transform-origin: center bottom;
+      animation: flicker 0.9s ease-in-out infinite alternate;
+    }
+    .flame.out {
+      opacity: 0;
+      transform: scale(0.1);
+      transition: all 0.35s ease;
+      animation: none;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); opacity: 0.95; }
+      100% { transform: scale(1.12, 0.94) rotate(2deg); opacity: 1; }
+    }
+
+    /* Balloons */
+    .balloon-btn {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      animation: bobBalloon 3s ease-in-out infinite;
+    }
+    .balloon-btn:hover { transform: scale(1.08) translateY(-6px); }
+    .balloon-btn.popped {
+      transform: scale(1.35);
+      opacity: 0;
+      pointer-events: none;
+    }
+    @keyframes bobBalloon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Wax Heart Pulse */
+    .wax-heart {
+      animation: heartPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Arrow Launch to Heart Animation */
+    .arrow-stage {
+      position: relative;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.75rem;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+    }
+    #flying-arrow {
+      position: absolute;
+      left: -60px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #flying-arrow.launch {
+      animation: arrowShoot 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes arrowShoot {
+      0% { left: -60px; opacity: 0; transform: translateY(-50%) scale(0.95); }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { left: calc(100% - 76px); opacity: 1; transform: translateY(-50%) scale(1); }
+    }
+    #target-heart.hit {
+      animation: heartHitPop 0.55s ease forwards;
+    }
+    @keyframes heartHitPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38) rotate(-8deg); box-shadow: 0 0 28px rgba(14, 165, 233, 0.85); }
+      70% { transform: scale(0.94) rotate(5deg); }
+      100% { transform: scale(1.08); box-shadow: 0 0 20px rgba(56, 189, 248, 0.65); }
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="relative select-none">
+
+  <!-- Ambient Floating Bubbles Container -->
+  <div id="bubbles-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Top Controls -->
+  <header class="fixed top-4 right-4 z-50 flex items-center gap-2">
+    <button id="btn-sound" class="px-3.5 py-2 rounded-full bg-white/80 hover:bg-white text-[#0369a1] text-xs font-bold shadow-md backdrop-blur-md border border-sky-200 transition">
+      🔊 Sound On
+    </button>
+  </header>
+
+  <!-- Toast Message Box (No alert()) -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-[#0c4a6e] text-white text-xs sm:text-sm font-semibold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 whitespace-nowrap">
+    <span id="toast-icon">💙</span>
+    <span id="toast-msg">Message</span>
+  </div>
+
+  <!-- Main Stage -->
+  <main class="relative z-10 w-full min-h-screen overflow-hidden">
+
+    <!-- =====================================================
+         SCREEN 0: ENTRY GATE ("You are atha ponnu? 💕")
+         ===================================================== -->
+    <section id="screen-0" class="screen active">
+      <div class="glass-card w-full max-w-md rounded-[2rem] p-8 sm:p-10 text-center relative overflow-hidden">
+        <!-- Cute minimal light-blue crown icon with explicit size -->
+        <div class="flex justify-center mb-4 float-soft">
+          <div class="w-16 h-16 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center shadow-inner">
+            <svg width="40" height="32" class="w-10 h-8" viewBox="0 0 64 48" fill="none">
+              <path d="M8 36 L14 14 L26 26 L32 10 L38 26 L50 14 L56 36 Z" fill="#7dd3fc" stroke="#0ea5e9" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="14" cy="12" r="3" fill="#fde68a"/>
+              <circle cx="32" cy="8" r="3.5" fill="#fde68a"/>
+              <circle cx="50" cy="12" r="3" fill="#fde68a"/>
+              <rect x="8" y="34" width="48" height="6" rx="3" fill="#bae6fd" stroke="#0ea5e9" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <p class="uppercase tracking-[0.26em] text-[#0ea5e9] text-[11px] font-bold mb-2">
+          Quick Verification ✨
+        </p>
+        <h1 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#0c4a6e] leading-tight mb-3" data-bind="gateQuestion">
+          You are atha ponnu? 💕
+        </h1>
+        <p class="text-[#1e3a5f]/85 text-sm sm:text-base mb-8 leading-relaxed">
+          Just making sure this little surprise reaches the right person...
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 relative min-h-[56px]">
+          <button id="btn-gate-yes"
+            class="btn-glow w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white font-bold text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition">
+            Yes, that's me! 💙
+          </button>
+          <button id="btn-gate-no"
+            class="px-7 py-3 rounded-full bg-white/90 hover:bg-sky-50 text-[#0369a1] font-bold text-sm border border-sky-200 shadow-sm transition-transform duration-200">
+            No
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 1: FIRST MESSAGE (INTRO BIRTHDAY WISH CARD)
+         ===================================================== -->
+    <section id="screen-1" class="screen">
+      <div id="intro-card" class="glass-card w-full max-w-xl rounded-[2rem] p-7 sm:p-10 text-center relative overflow-hidden">
+        <!-- Delicate Corner Blue Florals -->
+        <svg width="110" height="110" class="absolute -top-4 -left-4 w-28 h-28 opacity-90 pointer-events-none" viewBox="0 0 110 110" fill="none">
+          <circle cx="32" cy="32" r="16" fill="#bae6fd"/>
+          <circle cx="20" cy="40" r="10" fill="#7dd3fc"/>
+          <circle cx="44" cy="20" r="10" fill="#c7d2fe"/>
+          <circle cx="32" cy="32" r="5.5" fill="#fde68a"/>
+          <path d="M46 38 C64 36, 70 24, 78 12" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="58" cy="26" rx="8" ry="4" transform="rotate(-35 58 26)" fill="#bae6fd"/>
+        </svg>
+        <svg width="110" height="110" class="absolute -bottom-4 -right-4 w-28 h-28 opacity-90 rotate-180 pointer-events-none" viewBox="0 0 110 110" fill="none">
+          <circle cx="32" cy="32" r="16" fill="#bae6fd"/>
+          <circle cx="20" cy="40" r="10" fill="#7dd3fc"/>
+          <circle cx="44" cy="20" r="10" fill="#c7d2fe"/>
+          <circle cx="32" cy="32" r="5.5" fill="#fde68a"/>
+          <path d="M46 38 C64 36, 70 24, 78 12" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="58" cy="26" rx="8" ry="4" transform="rotate(-35 58 26)" fill="#bae6fd"/>
+        </svg>
+
+        <div class="relative z-10">
+          <!-- Cute Light-Blue Ribbon Bow -->
+          <div class="flex justify-center mb-3">
+            <svg width="64" height="40" class="w-16 h-10" viewBox="0 0 80 48" fill="none">
+              <path d="M40 24 C28 6, 8 8, 12 24 C15 35, 30 30, 40 24 Z" fill="#7dd3fc" stroke="#0ea5e9" stroke-width="1.5"/>
+              <path d="M40 24 C52 6, 72 8, 68 24 C65 35, 50 30, 40 24 Z" fill="#7dd3fc" stroke="#0ea5e9" stroke-width="1.5"/>
+              <path d="M36 27 L24 45 L34 40 L40 46 Z" fill="#bae6fd"/>
+              <path d="M44 27 L56 45 L46 40 L40 46 Z" fill="#bae6fd"/>
+              <circle cx="40" cy="24" r="6" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="1.5"/>
+            </svg>
+          </div>
+
+          <span class="inline-block px-4 py-1 rounded-full bg-sky-100 text-[#0369a1] text-xs font-bold tracking-wider uppercase mb-3 border border-sky-200">
+            It’s officially your day
+          </span>
+          <div class="bg-sky-50/90 border border-sky-200/90 rounded-2xl p-4 sm:p-5 text-left mb-6 shadow-inner relative">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0ea5e9]">💌 Birthday Wish</span>
+              <button id="btn-skip-typing" type="button" class="text-[11px] font-semibold text-[#0369a1] hover:underline">
+                Show full message
+              </button>
+            </div>
+            <p id="first-message-text" class="text-[#1e3a5f] text-sm sm:text-[15px] leading-relaxed font-medium whitespace-pre-line min-h-[150px]"></p>
+            <span id="first-msg-cursor" class="inline-block w-0.5 h-4 bg-[#0ea5e9] align-middle animate-pulse ml-0.5"></span>
+          </div>
+          <button onclick="goToScreen(2)"
+            class="btn-glow px-9 py-3.5 rounded-full bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white font-bold text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition">
+            Next: Cut the Cake 🎂
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: INTERACTIVE LIGHT-BLUE & CREAM CAKE
+         ===================================================== -->
+    <section id="screen-2" class="screen">
+      <div class="glass-dark w-full max-w-md rounded-[2rem] p-7 sm:p-10 text-center text-white relative">
+        <p class="uppercase tracking-[0.22em] text-sky-200 text-[11px] font-bold mb-2">Make a Wish ✨</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold mb-2">Cake first. Obviously. 🎂</h2>
+        <p id="cake-hint" class="text-sky-100/90 text-sm mb-6">Tap the cake to blow out the candles &amp; make a wish!</p>
+
+        <!-- Interactive Multi-Tier Cake SVG -->
+        <button id="cake-btn" type="button" class="mx-auto block focus:outline-none hover:scale-[1.03] active:scale-95 transition" aria-label="Blow out the birthday candles">
+          <svg width="240" height="220" class="w-60 h-56 mx-auto" viewBox="0 0 240 220" fill="none">
+            <!-- Plate -->
+            <ellipse cx="120" cy="196" rx="98" ry="14" fill="#e0f2fe"/>
+            <ellipse cx="120" cy="193" rx="88" ry="10" fill="#bae6fd"/>
+            <!-- Bottom Tier -->
+            <rect x="42" y="128" width="156" height="62" rx="14" fill="#38bdf8"/>
+            <path d="M42 142 C58 158, 74 134, 90 148 C106 162, 122 134, 138 148 C154 162, 174 134, 198 146 L198 128 L42 128 Z" fill="#f0f9ff"/>
+            <!-- Top Tier -->
+            <rect x="68" y="76" width="104" height="54" rx="12" fill="#0ea5e9"/>
+            <path d="M68 90 C82 104, 94 84, 108 96 C122 108, 136 84, 150 96 C160 104, 168 90, 172 90 L172 76 L68 76 Z" fill="#e0f2fe"/>
+            <!-- Sprinkles -->
+            <circle cx="88" cy="112" r="2.5" fill="#fde68a"/>
+            <circle cx="120" cy="116" r="2.5" fill="#f9a8d4"/>
+            <circle cx="152" cy="110" r="2.5" fill="#fde68a"/>
+            <circle cx="72" cy="170" r="3" fill="#fde68a"/>
+            <circle cx="120" cy="174" r="3" fill="#ffffff"/>
+            <circle cx="166" cy="168" r="3" fill="#fde68a"/>
+            <!-- Candles -->
+            <rect x="92" y="46" width="8" height="32" rx="3" fill="#e0f2fe"/>
+            <rect x="116" y="40" width="8" height="38" rx="3" fill="#bae6fd"/>
+            <rect x="140" y="46" width="8" height="32" rx="3" fill="#e0f2fe"/>
+            <!-- Flames -->
+            <g class="candle-flame flame" id="flame-1">
+              <path d="M96 24 C102 32, 102 42, 96 45 C90 42, 90 32, 96 24 Z" fill="#fde047"/>
+              <path d="M96 31 C99 35, 99 41, 96 43 C93 41, 93 35, 96 31 Z" fill="#fb923c"/>
+            </g>
+            <g class="candle-flame flame" id="flame-2">
+              <path d="M120 16 C126 26, 126 36, 120 39 C114 36, 114 26, 120 16 Z" fill="#fde047"/>
+              <path d="M120 24 C123 29, 123 35, 120 37 C117 35, 117 29, 120 24 Z" fill="#fb923c"/>
+            </g>
+            <g class="candle-flame flame" id="flame-3">
+              <path d="M144 24 C150 32, 150 42, 144 45 C138 42, 138 32, 144 24 Z" fill="#fde047"/>
+              <path d="M144 31 C147 35, 147 41, 144 43 C141 41, 141 35, 144 31 Z" fill="#fb923c"/>
+            </g>
+          </svg>
+        </button>
+
+        <p id="wish-status" class="hidden font-script text-2xl text-sky-200 mt-2">
+          Wish sent to the stars! ✨
+        </p>
+        <p id="candle-reminder" class="text-xs text-amber-200/95 mt-3 font-semibold hidden">
+          👆 Tap the cake to blow out the candles first, then continue!
+        </p>
+
+        <div class="mt-6 flex items-center justify-center gap-3">
+          <button id="btn-relight" class="hidden px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-sky-100 text-xs font-semibold transition border border-white/25">
+            Relight Candles
+          </button>
+          <button id="btn-cake-next" type="button"
+            class="px-8 py-3 rounded-full bg-white/40 text-white/80 font-bold text-sm shadow-lg transition cursor-not-allowed">
+            🔒 Blow out candles first
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 3: GLOSSY LIGHT-BLUE BALLOON POP MINI-GAME
+         ===================================================== -->
+    <section id="screen-3" class="screen">
+      <div class="glass-card w-full max-w-lg rounded-[2rem] p-7 sm:p-10 text-center">
+        <p class="uppercase tracking-[0.22em] text-[#0ea5e9] text-[11px] font-bold mb-2">Little Reminders</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold text-[#0c4a6e] mb-2">Pop the balloons 🎈</h2>
+        <p class="text-[#1e3a5f]/80 text-sm mb-6">Each balloon hides a little reason why you're amazing.</p>
+
+        <!-- Balloons Row -->
+        <div id="balloons-grid" class="flex items-center justify-center gap-4 sm:gap-6 min-h-[110px] mb-5"></div>
+
+        <!-- Revealed Reasons -->
+        <div id="reasons-list" class="space-y-2.5 mb-6 text-left min-h-[48px]"></div>
+
+        <div class="flex items-center justify-center gap-4">
+          <button onclick="goToScreen(4)"
+            class="text-xs text-[#0369a1] underline underline-offset-4 hover:text-[#0c4a6e] font-semibold transition">
+            Skip ahead
+          </button>
+          <button id="btn-balloon-next" onclick="goToScreen(4)"
+            class="btn-glow px-8 py-3 rounded-full bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white font-bold text-sm shadow-lg hover:scale-105 active:scale-95 transition">
+            Keep going →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 4: POLAROID MEMORY CAROUSEL
+         ===================================================== -->
+    <section id="screen-4" class="screen">
+      <div class="glass-dark w-full max-w-lg rounded-[2rem] p-7 sm:p-9 text-center text-white">
+        <p class="uppercase tracking-[0.22em] text-sky-200 text-[11px] font-bold mb-2">Memories</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold mb-5">Remember these? 📸</h2>
+
+        <!-- Polaroid Card Display -->
+        <div class="relative flex items-center justify-center">
+          <button id="carousel-prev" class="absolute -left-2 sm:-left-4 z-10 w-10 h-10 rounded-full bg-white/90 text-[#0c4a6e] font-bold shadow-lg hover:scale-110 transition">
+            ‹
+          </button>
+          <div id="carousel-card" class="bg-white rounded-2xl p-3 pb-6 shadow-2xl w-72 sm:w-80 mx-auto transform -rotate-1 transition-all duration-300">
+            <div class="w-full h-64 sm:h-72 rounded-xl mb-3 bg-gradient-to-br from-sky-100 via-blue-50 to-sky-200 border border-sky-200/80 flex flex-col items-center justify-center p-2 text-center shadow-inner overflow-hidden relative">
+              <!-- Real photo from GitHub public/ folder -->
+              <img id="carousel-img" src="" alt="Memory" class="w-full h-full object-contain rounded-lg hidden" />
+              <!-- Fallback card shown if image is missing -->
+              <div id="carousel-fallback" class="flex flex-col items-center justify-center p-3 text-center">
+                <div id="carousel-emoji" class="text-6xl mb-3 float-soft">🩵</div>
+                <p id="carousel-sub" class="uppercase tracking-[0.22em] text-[#0ea5e9] text-[11px] font-bold mb-1">Memory #1</p>
+                <p id="carousel-note" class="text-[#1e3a5f]/85 text-sm font-medium leading-relaxed">A moment worth keeping forever.</p>
+              </div>
+            </div>
+            <p id="carousel-caption" class="font-script text-2xl text-[#0c4a6e] font-bold leading-snug px-1"></p>
+          </div>
+          <button id="carousel-next" class="absolute -right-2 sm:-right-4 z-10 w-10 h-10 rounded-full bg-white/90 text-[#0c4a6e] font-bold shadow-lg hover:scale-110 transition">
+            ›
+          </button>
+        </div>
+
+        <!-- Dot Indicators -->
+        <div id="carousel-dots" class="flex items-center justify-center gap-2 mt-5 mb-6"></div>
+
+        <button onclick="goToScreen(5)"
+          class="btn-glow px-9 py-3 rounded-full bg-gradient-to-r from-sky-200 via-white to-sky-100 text-[#0c4a6e] font-bold text-sm shadow-lg hover:scale-105 active:scale-95 transition">
+          Keep going →
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 5: ICE-BLUE STATIONERY PERSONAL LETTER
+         ===================================================== -->
+    <section id="screen-5" class="screen">
+      <div class="paper-card w-full max-w-lg rounded-[2rem] p-7 sm:p-10 relative overflow-hidden">
+        <!-- Animated Arrow Launch -> Hit Heart Stage -->
+        <div class="arrow-stage">
+          <div id="flying-arrow" class="flex items-center">
+            <svg width="72" height="24" viewBox="0 0 72 24" fill="none">
+              <line x1="6" y1="12" x2="62" y2="12" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/>
+              <path d="M56 5 L68 12 L56 19 Z" fill="#0ea5e9"/>
+              <path d="M6 12 L0 6 M6 12 L0 18 M12 12 L6 6 M12 12 L6 18" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div id="target-heart" class="wax-heart w-12 h-12 rounded-full bg-gradient-to-br from-[#0ea5e9] to-[#0c4a6e] text-white flex items-center justify-center text-xl shadow-xl border-2 border-sky-100 z-10">
+            🩵
+          </div>
+        </div>
+
+        <p class="uppercase tracking-[0.22em] text-[#0ea5e9] text-[11px] font-bold mb-2">A note for you</p>
+        <h2 class="font-script text-4xl sm:text-5xl font-bold text-[#0c4a6e] mb-4">
+          Dear <span data-bind="recipientName">Aththai Magaley</span>,
+        </h2>
+
+        <div id="letter-body" class="text-[#1e3a5f] text-sm sm:text-[15.5px] leading-relaxed whitespace-pre-line min-h-[165px] mb-6 font-medium inline">
+          <!-- Typewriter letter content -->
+        </div>
+        <span id="letter-cursor" class="inline-block w-0.5 h-4 bg-[#0ea5e9] align-middle animate-pulse ml-0.5"></span>
+
+        <div class="pt-4 mt-4 border-t border-sky-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="text-[11px] text-[#0369a1] uppercase tracking-wider font-bold">— Always yours,</p>
+            <p class="font-script text-3xl text-[#0c4a6e] font-bold"><span data-bind="senderName">Mama</span> 💙</p>
+          </div>
+          <button onclick="goToScreen(6)"
+            class="btn-glow px-7 py-3 rounded-full bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white font-bold text-sm shadow-lg hover:scale-105 active:scale-95 transition whitespace-nowrap">
+            One last surprise →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 6: CONFETTI BEAR FINALE
+         ===================================================== -->
+    <section id="screen-6" class="screen">
+      <div class="glass-dark w-full max-w-md rounded-[2rem] p-8 sm:p-10 text-center text-white relative overflow-hidden">
+        <p class="uppercase tracking-[0.26em] text-sky-200 text-[11px] font-bold mb-1">Celebration Time 🎉</p>
+        <h2 class="font-serif-display text-3xl sm:text-4xl font-bold tracking-wide mb-2">
+          HAPPY BIRTHDAY
+        </h2>
+        <p class="font-script text-4xl sm:text-5xl text-sky-200 font-bold mb-4" data-bind="recipientName">Aththai Magaley!</p>
+
+        <!-- Cute SVG Bear holding a Blue Gift -->
+        <div class="flex justify-center mb-4 float-soft">
+          <svg width="150" height="150" class="w-36 h-36" viewBox="0 0 150 150" fill="none">
+            <!-- Ears -->
+            <circle cx="48" cy="40" r="14" fill="#c49a6c"/>
+            <circle cx="48" cy="40" r="8" fill="#e6ccb2"/>
+            <circle cx="102" cy="40" r="14" fill="#c49a6c"/>
+            <circle cx="102" cy="40" r="8" fill="#e6ccb2"/>
+            <!-- Head -->
+            <circle cx="75" cy="58" r="28" fill="#c49a6c"/>
+            <!-- Snout -->
+            <ellipse cx="75" cy="66" rx="12" ry="9" fill="#f3e5d8"/>
+            <circle cx="75" cy="63" r="3.5" fill="#4a3728"/>
+            <!-- Eyes -->
+            <circle cx="64" cy="54" r="3.5" fill="#1e293b"/>
+            <circle cx="65" cy="53" r="1.2" fill="#ffffff"/>
+            <circle cx="86" cy="54" r="3.5" fill="#1e293b"/>
+            <circle cx="87" cy="53" r="1.2" fill="#ffffff"/>
+            <!-- Cheeks -->
+            <circle cx="57" cy="63" r="4" fill="#93c5fd" opacity="0.65"/>
+            <circle cx="93" cy="63" r="4" fill="#93c5fd" opacity="0.65"/>
+            <!-- Party Hat -->
+            <path d="M62 34 L75 6 L88 34 Z" fill="#38bdf8"/>
+            <circle cx="75" cy="6" r="5" fill="#fde68a"/>
+            <!-- Body -->
+            <ellipse cx="75" cy="108" rx="30" ry="28" fill="#c49a6c"/>
+            <!-- Gift Box -->
+            <rect x="53" y="96" width="44" height="36" rx="6" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+            <rect x="71" y="96" width="8" height="36" fill="#0ea5e9"/>
+            <rect x="53" y="110" width="44" height="8" fill="#0ea5e9"/>
+            <circle cx="75" cy="96" r="5" fill="#38bdf8"/>
+            <!-- Paws -->
+            <circle cx="50" cy="112" r="9" fill="#b08968"/>
+            <circle cx="100" cy="112" r="9" fill="#b08968"/>
+          </svg>
+        </div>
+
+        <p class="text-sky-100 text-sm mb-6">
+          Made with love, just for you — <span class="font-bold text-white" data-bind="senderName">Mama</span> 🩵
+        </p>
+
+        <button id="btn-say-thanks"
+          class="btn-glow w-full py-3.5 rounded-full bg-gradient-to-r from-white via-sky-50 to-sky-100 text-[#0c4a6e] font-bold text-sm sm:text-base shadow-lg hover:scale-[1.03] active:scale-95 transition mb-3">
+          🩵 Say thanks to <span data-bind="senderName">Mama</span>
+        </button>
+
+        <button onclick="goToScreen(7)"
+          class="w-full py-2.5 rounded-full bg-sky-300/30 hover:bg-sky-300/45 border border-sky-200/50 text-sky-50 text-xs font-bold tracking-wider uppercase transition mb-4">
+          One last thing →
+        </button>
+
+        <button onclick="replayAll()"
+          class="text-xs text-sky-100/85 hover:text-white underline underline-offset-4 transition">
+          ↺ Replay Surprise
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 7: DISCLAIMER & REACTION PAGE
+         ===================================================== -->
+    <section id="screen-7" class="screen">
+      <div class="glass-card w-full max-w-md rounded-[2rem] p-8 sm:p-10 text-center relative overflow-hidden">
+        <div class="flex justify-center mb-4 float-soft">
+          <div class="w-16 h-16 rounded-full bg-sky-100 border border-sky-200 flex items-center justify-center text-3xl shadow-inner">
+            ⚠️
+          </div>
+        </div>
+
+        <p class="uppercase tracking-[0.26em] text-[#0ea5e9] text-[11px] font-bold mb-2">
+          Important Disclaimer
+        </p>
+        <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#0c4a6e] leading-snug mb-3">
+          Itha nee paathuthu reaction kudukanum! 🙈💙
+        </h2>
+        <p class="text-[#1e3a5f]/85 text-sm sm:text-base mb-6 leading-relaxed">
+          No escaping after watching this full surprise! Send your honest reaction to <span class="font-bold text-[#0369a1]" data-bind="senderName">Mama</span> right now 😄
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-7">
+          <button type="button" onclick="sendReaction('Loved it so much! 😍💙')" class="px-4 py-2 rounded-full bg-white hover:bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold shadow-sm transition hover:scale-105">
+            😍 Loved it!
+          </button>
+          <button type="button" onclick="sendReaction('So cute Mama! 🥰🩵')" class="px-4 py-2 rounded-full bg-white hover:bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold shadow-sm transition hover:scale-105">
+            🥰 So cute!
+          </button>
+          <button type="button" onclick="sendReaction('Emotional aaiten 🥺❤️')" class="px-4 py-2 rounded-full bg-white hover:bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold shadow-sm transition hover:scale-105">
+            🥺 Emotional
+          </button>
+          <button type="button" onclick="sendReaction('Best surprise ever! 🎉✨')" class="px-4 py-2 rounded-full bg-white hover:bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs font-bold shadow-sm transition hover:scale-105">
+            🎉 Best ever!
+          </button>
+        </div>
+
+        <button onclick="replayAll()"
+          class="btn-glow w-full py-3.5 rounded-full bg-gradient-to-r from-[#0ea5e9] to-[#38bdf8] text-white font-bold text-sm shadow-lg hover:scale-[1.03] active:scale-95 transition">
+          ↺ Replay Surprise
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Progress Indicator Dots -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full bg-[#0c4a6e]/40 backdrop-blur-md border border-white/35 shadow-lg">
+    <button onclick="goToScreen(0)" class="step-dot w-6 h-2 rounded-full bg-white transition-all duration-300" aria-label="Screen 1"></button>
+    <button onclick="goToScreen(1)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 2"></button>
+    <button onclick="goToScreen(2)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 3"></button>
+    <button onclick="goToScreen(3)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 4"></button>
+    <button onclick="goToScreen(4)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 5"></button>
+    <button onclick="goToScreen(5)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 6"></button>
+    <button onclick="goToScreen(6)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 7"></button>
+    <button onclick="goToScreen(7)" class="step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300" aria-label="Screen 8"></button>
+    <span id="step-text" class="ml-1.5 text-[11px] font-bold tracking-wider text-white/95">1/8</span>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT CONFIG & STATE
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      gateQuestion: "You are atha ponnu? 💕",
+      recipientName: "Aththai Magaley",
+      age: "",
+      senderName: "Mama",
+      firstMessage: `Wishing you a very Happy Aththai magaley❤️🫂💐 May your life always be filled with endless happiness, good health, love, and success🕊️💟 May every dream you carry in your heart turn into reality, and may every new day bring you beautiful opportunities and unforgettable memories ✨💙 Keep smiling, keep shining, and never stop believing in yourself. May this new chapter of your life be more beautiful, meaningful, and successful than ever before. Stay blessed and enjoy your special day to the fullest! 🎂❤️🫂🫂🫂`,
+      letter: `Whatever help you need, don't hesitate to ask me. No matter how low you feel or how difficult things get just give me a call. I'll always be there for you💯❤️ I have just one little wish🤭🫣 these days you don't call me Mama like you used to. I really miss that 💯❤️‍🩹I wish you would call me Mama again, just like before. That's all I want❤️ Love you always 😻🫂❤️`,
+      balloons: [
+        { color: "#38bdf8", text: "Your smile makes every ordinary day brighter! 💙" },
+        { color: "#0ea5e9", text: "Even boring days feel good when you're around ✨" },
+        { color: "#7dd3fc", text: "Always proud of the person you are becoming 🕊️" }
+      ],
+      memories: [
+        { img: "./public/memory1.jpg", emoji: "🩵", note: "One of those smiles that stays in my mind forever.", caption: "Best selfie together 🩵" },
+        { img: "./public/memory2.jpg", emoji: "🌊", note: "Calm breeze, mountain views, and your happy laugh.", caption: "By the mountains & lake 🌊" },
+        { img: "./public/memory3.jpg", emoji: "🕊️", note: "Peaceful, radiant, and effortlessly graceful.", caption: "Calm & glowing 🕊️" },
+        { img: "./public/memory4.jpg", emoji: "💫", note: "Every traditional look suits you like magic.", caption: "So graceful in saree 💫" },
+        { img: "./public/memory5.jpg", emoji: "🌸", note: "Blooming brightly wherever you go.", caption: "Surrounded by blooms 🌸" },
+        { img: "./public/memory6.jpg", emoji: "💙", note: "A day full of laughter we'll always remember.", caption: "Unforgettable day together 💙" },
+        { img: "./public/memory7.jpg", emoji: "✨", note: "Matching vibes and timeless memories.", caption: "Traditional vibes together ✨" },
+        { img: "./public/memory8.jpg", emoji: "🏍️", note: "Nothing beats a classic ride and good company.", caption: "Classic Royal Enfield ride 🏍️" },
+        { img: "./public/memory9.jpg", emoji: "🎂", note: "Celebrating another amazing year of you!", caption: "Happy Birthday Nivetha 💙" },
+        { img: "./public/memory10.jpg", emoji: "😊", note: "Never stop smiling like this, Aththai Magaley.", caption: "That gorgeous smile ✨" }
+      ]
+    };
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem("bday_surprise_cfg_v2");
+        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      } catch (e) {}
+      return { ...DEFAULT_CONFIG };
+    }
+
+    function saveConfigToStorage() {
+      try {
+        localStorage.setItem("bday_surprise_cfg_v2", JSON.stringify(config));
+      } catch (e) {}
+    }
+
+    let config = loadConfig();
+    let currentScreen = 0;
+    let soundEnabled = true;
+    let candleBlownOut = false;
+    let carouselIndex = 0;
+    let firstMsgTimer = null;
+    let letterTimer = null;
+    let letterStartTimeout = null;
+
+    // =========================================================================
+    // 2. SOUND, TOAST & AMBIENT BUBBLES
+    // =========================================================================
+    function playChime(notes = ["C5", "E5", "G5"], duration = "8n") {
+      if (!soundEnabled || typeof Tone === "undefined") return;
+      try {
+        if (Tone.context.state !== "running") Tone.start();
+        const synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: "triangle" },
+          envelope: { attack: 0.02, decay: 0.18, sustain: 0.08, release: 0.4 }
+        }).toDestination();
+        synth.volume.value = -10;
+        const now = Tone.now();
+        notes.forEach((n, i) => synth.triggerAttackRelease(n, duration, now + i * 0.07));
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-sound").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+    });
+
+    let toastTimeout = null;
+    function showToast(msg, icon = "💙") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-icon").textContent = icon;
+      document.getElementById("toast-msg").textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    function initBubbles() {
+      const container = document.getElementById("bubbles-container");
+      if (!container) return;
+      container.innerHTML = "";
+      for (let i = 0; i < 16; i++) {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        const size = 18 + Math.random() * 52;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${Math.random() * 100}%`;
+        b.style.animationDuration = `${10 + Math.random() * 14}s`;
+        b.style.animationDelay = `${Math.random() * 8}s`;
+        container.appendChild(b);
+      }
+    }
+
+    function applyBindings() {
+      document.querySelectorAll("[data-bind]").forEach((el) => {
+        const key = el.getAttribute("data-bind");
+        if (config[key] !== undefined) el.textContent = config[key];
+      });
+      renderBalloons();
+      renderCarousel();
+    }
+
+    // =========================================================================
+    // 3. CONFETTI ENGINE
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiActive = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function burstConfetti(count = 60) {
+      const colors = ["#0ea5e9", "#38bdf8", "#7dd3fc", "#bae6fd", "#ffffff", "#fde68a", "#93c5fd"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -10 - Math.random() * 40,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 2 + Math.random() * 3.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 8
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      if (confettiActive && Math.random() < 0.25) burstConfetti(2);
+      confettiPieces.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+        if (p.y > confettiCanvas.height + 20) confettiPieces.splice(idx, 1);
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    // =========================================================================
+    // 4. SCREEN-SPECIFIC INTERACTIONS
+    // =========================================================================
+    function startFirstMessageTyping() {
+      clearInterval(firstMsgTimer);
+      const el = document.getElementById("first-message-text");
+      const cursor = document.getElementById("first-msg-cursor");
+      const text = config.firstMessage;
+      el.textContent = "";
+      cursor.style.display = "inline-block";
+      let i = 0;
+      firstMsgTimer = setInterval(() => {
+        if (i < text.length) {
+          el.textContent += text.charAt(i);
+          i++;
+        } else {
+          clearInterval(firstMsgTimer);
+          cursor.style.display = "none";
+        }
+      }, 22);
+    }
+
+    document.getElementById("btn-skip-typing").addEventListener("click", () => {
+      clearInterval(firstMsgTimer);
+      document.getElementById("first-message-text").textContent = config.firstMessage;
+      document.getElementById("first-msg-cursor").style.display = "none";
+    });
+
+    function resetCake() {
+      candleBlownOut = false;
+      document.querySelectorAll(".candle-flame").forEach((f) => f.classList.remove("out"));
+      document.getElementById("wish-status").classList.add("hidden");
+      document.getElementById("btn-relight").classList.add("hidden");
+      document.getElementById("candle-reminder").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-cake-next");
+      nextBtn.textContent = "🔒 Blow out candles first";
+      nextBtn.className = "px-8 py-3 rounded-full bg-white/40 text-white/80 font-bold text-sm shadow-lg transition cursor-not-allowed";
+    }
+
+    document.getElementById("cake-btn").addEventListener("click", () => {
+      if (candleBlownOut) return;
+      candleBlownOut = true;
+      document.querySelectorAll(".candle-flame").forEach((f) => f.classList.add("out"));
+      document.getElementById("wish-status").classList.remove("hidden");
+      document.getElementById("btn-relight").classList.remove("hidden");
+      document.getElementById("candle-reminder").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-cake-next");
+      nextBtn.textContent = "Next: Pop Balloons 🎈";
+      nextBtn.className = "btn-glow px-8 py-3 rounded-full bg-gradient-to-r from-sky-200 via-white to-sky-100 text-[#0c4a6e] font-bold text-sm shadow-lg hover:scale-105 active:scale-95 transition cursor-pointer";
+      playChime(["C5", "E5", "G5", "C6"]);
+      burstConfetti(70);
+      showToast("Wish made! Candles blown out ✨", "🎂");
+    });
+
+    document.getElementById("btn-relight").addEventListener("click", resetCake);
+
+    document.getElementById("btn-cake-next").addEventListener("click", () => {
+      if (!candleBlownOut) {
+        document.getElementById("candle-reminder").classList.remove("hidden");
+        showToast("Tap the cake to blow out the candles first! 🎂", "👆");
+        return;
+      }
+      goToScreen(3);
+    });
+
+    function renderBalloons() {
+      const grid = document.getElementById("balloons-grid");
+      const list = document.getElementById("reasons-list");
+      if (!grid || !list) return;
+      grid.innerHTML = "";
+      list.innerHTML = "";
+      config.balloons.forEach((b, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "balloon-btn flex flex-col items-center focus:outline-none";
+        btn.style.animationDelay = `${idx * 0.4}s`;
+        btn.innerHTML = `
+          <svg width="56" height="72" viewBox="0 0 56 72" fill="none">
+            <ellipse cx="28" cy="26" rx="22" ry="25" fill="${b.color}"/>
+            <ellipse cx="21" cy="18" rx="5" ry="9" transform="rotate(-20 21 18)" fill="rgba(255,255,255,0.45)"/>
+            <polygon points="24,50 32,50 28,56" fill="${b.color}"/>
+            <path d="M28 56 Q24 64 29 70" stroke="#0369a1" stroke-width="1.5" fill="none"/>
+          </svg>
+        `;
+        btn.addEventListener("click", () => {
+          btn.classList.add("popped");
+          playChime(["G5", "C6"], "16n");
+          const item = document.createElement("div");
+          item.className = "px-4 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-[#0c4a6e] text-xs sm:text-sm font-semibold shadow-sm";
+          item.textContent = b.text;
+          list.appendChild(item);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCarousel() {
+      const memories = config.memories;
+      if (!memories || !memories.length) return;
+      const img = document.getElementById("carousel-img");
+      const fallback = document.getElementById("carousel-fallback");
+      const emoji = document.getElementById("carousel-emoji");
+      const sub = document.getElementById("carousel-sub");
+      const note = document.getElementById("carousel-note");
+      const cap = document.getElementById("carousel-caption");
+      const dots = document.getElementById("carousel-dots");
+      if (!emoji || !cap || !dots) return;
+
+      const m = memories[carouselIndex];
+      emoji.textContent = m.emoji || "💙";
+      sub.textContent = `Memory #${carouselIndex + 1}`;
+      note.textContent = m.note || "";
+      cap.textContent = m.caption;
+
+      // Load photo from ./public/ folder, or fall back cleanly if not found yet
+      if (img && fallback && m.img) {
+        img.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        img.onload = () => {
+          img.classList.remove("hidden");
+          fallback.classList.add("hidden");
+        };
+        img.onerror = () => {
+          img.classList.add("hidden");
+          fallback.classList.remove("hidden");
+        };
+        img.src = m.img;
+      }
+
+      dots.innerHTML = "";
+      memories.forEach((_, idx) => {
+        const d = document.createElement("button");
+        d.type = "button";
+        d.className = idx === carouselIndex ? "w-5 h-2 rounded-full bg-white transition-all" : "w-2 h-2 rounded-full bg-white/40 transition-all";
+        d.addEventListener("click", () => {
+          carouselIndex = idx;
+          renderCarousel();
+        });
+        dots.appendChild(d);
+      });
+    }
+
+    document.getElementById("carousel-prev").addEventListener("click", () => {
+      carouselIndex = (carouselIndex - 1 + config.memories.length) % config.memories.length;
+      renderCarousel();
+    });
+    document.getElementById("carousel-next").addEventListener("click", () => {
+      carouselIndex = (carouselIndex + 1) % config.memories.length;
+      renderCarousel();
+    });
+
+    function startLetterReveal() {
+      clearInterval(letterTimer);
+      clearTimeout(letterStartTimeout);
+
+      const el = document.getElementById("letter-body");
+      const cursor = document.getElementById("letter-cursor");
+      const arrow = document.getElementById("flying-arrow");
+      const heart = document.getElementById("target-heart");
+      const text = config.letter;
+
+      // Reset arrow, heart, and letter text
+      el.textContent = "";
+      if (cursor) cursor.style.display = "inline-block";
+      if (arrow) {
+        arrow.classList.remove("launch");
+        void arrow.offsetWidth; // trigger reflow to replay animation
+      }
+      if (heart) heart.classList.remove("hit");
+
+      // 1. Launch arrow toward the heart
+      if (arrow) arrow.classList.add("launch");
+
+      // 2. When arrow hits the heart (~850ms), pop heart + burst confetti + start typing
+      letterStartTimeout = setTimeout(() => {
+        if (heart) heart.classList.add("hit");
+        playChime(["E5", "G5", "B5"], "16n");
+        burstConfetti(35);
+
+        let i = 0;
+        letterTimer = setInterval(() => {
+          if (i < text.length) {
+            el.textContent += text.charAt(i);
+            i++;
+          } else {
+            clearInterval(letterTimer);
+            if (cursor) cursor.style.display = "none";
+          }
+        }, 22);
+      }, 880);
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION (8 SCREENS: 0..7)
+    // =========================================================================
+    function goToScreen(index) {
+      if (index < 0 || index > 7) return;
+      document.querySelectorAll(".screen").forEach((s, i) => {
+        s.classList.toggle("active", i === index);
+      });
+      currentScreen = index;
+
+      document.querySelectorAll(".step-dot").forEach((dot, i) => {
+        if (i === index) {
+          dot.className = "step-dot w-6 h-2 rounded-full bg-white transition-all duration-300 shadow";
+        } else if (i < index) {
+          dot.className = "step-dot w-2 h-2 rounded-full bg-sky-200 transition-all duration-300";
+        } else {
+          dot.className = "step-dot w-2 h-2 rounded-full bg-white/40 transition-all duration-300";
+        }
+      });
+      document.getElementById("step-text").textContent = `${index + 1}/8`;
+      playChime(["C5", "G5"], "16n");
+
+      if (index === 1) startFirstMessageTyping();
+      if (index === 5) startLetterReveal();
+      if (index === 6) {
+        confettiActive = true;
+        burstConfetti(95);
+      } else {
+        confettiActive = false;
+      }
+    }
+
+    function sendReaction(text) {
+      playChime(["E5", "G5", "B5", "E6"]);
+      burstConfetti(50);
+      showToast(`Reaction noted: "${text}"`, "💙");
+    }
+
+    function replayAll() {
+      const noBtn = document.getElementById("btn-gate-no");
+      if (noBtn) noBtn.style.transform = "translate(0px, 0px)";
+      noDodgeCount = 0;
+      resetCake();
+      renderBalloons();
+      goToScreen(0);
+    }
+
+    // Entry Gate: "Yes" proceeds, "No" playfully dodges with fun messages
+    document.getElementById("btn-gate-yes").addEventListener("click", () => {
+      playChime(["C5", "E5", "G5", "C6"]);
+      burstConfetti(55);
+      goToScreen(1);
+    });
+
+    const gateNoBtn = document.getElementById("btn-gate-no");
+    const noMessages = [
+      "Hmm, nice try! Only Atha Ponnu can unlock this 😜",
+      "Ayyo, poi sollatha! Tap Yes! 💙",
+      "No option is just for decoration 😂",
+      "Nivetha thaane? Click Yes right now! ✨",
+      "Mama is watching... tap Yes! 🤭"
+    ];
+    let noDodgeCount = 0;
+    function dodgeNoButton() {
+      const x = (Math.random() - 0.5) * 140;
+      const y = (Math.random() - 0.5) * 70;
+      gateNoBtn.style.transform = `translate(${x}px, ${y}px)`;
+      const msg = noMessages[noDodgeCount % noMessages.length];
+      noDodgeCount++;
+      showToast(msg, "💙");
+    }
+    gateNoBtn.addEventListener("mouseenter", dodgeNoButton);
+    gateNoBtn.addEventListener("click", dodgeNoButton);
+
+    // Finale "Say Thanks"
+    document.getElementById("btn-say-thanks").addEventListener("click", () => {
+      playChime(["E5", "G5", "B5", "E6"]);
+      burstConfetti(90);
+      showToast(`Thank you sent to ${config.senderName}! 💙`, "🤗");
+    });
+
+    // Initialize on load
+    window.onload = () => {
+      initBubbles();
+      applyBindings();
+      animateConfetti();
+    };
+  </script>
+</body>
+</html>
