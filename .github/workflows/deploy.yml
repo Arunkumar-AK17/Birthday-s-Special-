@@ -2,8 +2,7 @@ name: Deploy Birthday Surprise
 
 on:
   push:
-    branches:
-      - main
+    branches: ["main"]
 
   workflow_dispatch:
 
@@ -18,29 +17,29 @@ concurrency:
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
-    runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Prepare website
+      - name: Verify HTML file
         run: |
-          mkdir -p public
-          cp index.html public/index.html
+          ls -la
+          test -f index.html
 
-      - name: Configure GitHub Pages
+      - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload website
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./public
+          path: .
 
-      - name: Deploy website
+      - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
